@@ -1,0 +1,9 @@
+node_modules/
+target/
+data/
+dist/
+test-results/
+*.log
+.env
+.idea/
+*.bundle
