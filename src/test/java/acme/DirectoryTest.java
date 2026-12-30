@@ -18,4 +18,22 @@ class DirectoryTest {
             ON e.id=r.employee_id AND e.version=r.version
             """, Integer.class)).isEqualTo(10000);
     }
+
+    @Autowired Directory directory;
+
+    @Test void paginationDoesNotLimitTotals() {
+        var result = directory.search("", "India", "Sales", 1);
+        assertThat(result.rows()).hasSize(25);
+        assertThat(result.groups().getFirst().people()).isEqualTo(500);
+        assertThat(directory.search("10000","","",0).rows()).hasSize(1);
+    }
+
+    @Test void evenMedianAndMeanUseCurrentPay() {
+        db.update("update employee set department='Pair' where id in (1,5)");
+        db.update("update revision set amount=employee_id*100 where employee_id in (1,5)");
+        var group = directory.search("","India","Pair",0).groups().getFirst();
+        assertThat(group.median()).isEqualByComparingTo("300");
+        assertThat(group.mean()).isEqualByComparingTo("300");
+        assertThat(group.payroll()).isEqualByComparingTo("600");
+    }
 }
