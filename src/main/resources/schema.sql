@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS employee (
+ id INT PRIMARY KEY, name VARCHAR(80) NOT NULL, country VARCHAR(30) NOT NULL,
+ department VARCHAR(40) NOT NULL, title VARCHAR(40) NOT NULL, version INT DEFAULT 1 NOT NULL
+);
+CREATE TABLE IF NOT EXISTS revision (
+ employee_id INT REFERENCES employee(id), version INT,
+ amount DECIMAL(14,2) NOT NULL CHECK(amount > 0),
+ changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+ reason VARCHAR(200) NOT NULL, PRIMARY KEY(employee_id, version)
+);
