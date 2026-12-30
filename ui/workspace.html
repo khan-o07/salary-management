@@ -6,7 +6,118 @@
 </header>
 <main>
   <small>HR WORKSPACE</small>
-  <h1>Compensation</h1>
+  <div>
+    <h1>Compensation</h1>
+    <aside>
+      <a class="export" [href]="download">Export filtered CSV</a>
+      <button (click)="issues=[];message='';csv.showModal()">Import CSV</button>
+      <button class="primary" (click)="show(profile)">+ Add employee</button>
+    </aside>
+  </div>
+  <dialog #csv aria-label="Import CSV">
+    <div>
+      <h2>Import CSV</h2>
+      <button (click)="csv.close()">Close</button>
+    </div>
+    <p>
+      Use new IDs only. All rows must pass before any are saved. UTF-8, up to 5
+      MB and 10,000 rows.
+    </p>
+    <code>id,name,country,department,title,amount</code>
+    <p>Example</p>
+    <code>12001,Jo Smith,Canada,Sales,Lead,85000.00</code>
+    <p>
+      <input
+        type="file"
+        accept=".csv"
+        aria-label="Choose CSV"
+        #file
+        (change)="upload(file)"
+        [disabled]="busy"
+      />
+    </p>
+    @if (busy) {
+      <p>Processing…</p>
+    }
+    @for (issue of issues; track $index) {
+      <p role="alert">{{ issue }}</p>
+    }
+    @if (!issues.length && message.includes('imported')) {
+      <p>{{ message }}</p>
+    }
+  </dialog>
+  <dialog #profile aria-label="Employee profile">
+    <div>
+      <h2>{{ editing ? "Edit profile" : "Add employee" }}</h2>
+      <button (click)="profile.close()">Close</button>
+    </div>
+    <form (ngSubmit)="submit(profile)" ngNativeValidate>
+      <label
+        >Employee ID<input
+          name="id"
+          type="number"
+          required
+          min="1"
+          max="2147483647"
+          [(ngModel)]="draft.id"
+          [disabled]="editing"
+      /></label>
+      <label
+        >Full name<input
+          required
+          maxlength="80"
+          name="name"
+          [(ngModel)]="draft.name"
+      /></label>
+      <label
+        >Country
+        <select name="nation" [(ngModel)]="draft.country" [disabled]="editing">
+          @for (c of countries; track c) {
+            <option>{{ c }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Department
+        <select name="dept" [(ngModel)]="draft.department">
+          @for (d of departments; track d) {
+            <option>{{ d }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Job title<input
+          name="title"
+          required
+          maxlength="40"
+          [(ngModel)]="draft.title"
+      /></label>
+      @if (!editing) {
+        <label
+          >Opening salary ({{ codes[draft.country] }})<input
+            name="pay"
+            required
+            pattern="[0-9]{1,12}([.][0-9]{1,2})?"
+            [(ngModel)]="draft.amount"
+        /></label>
+      }
+      @if (profileError) {
+        <p role="alert">{{ profileError }}</p>
+      }
+      <div>
+        <button class="primary" [disabled]="busy">Save employee</button>
+        @if (editing) {
+          <button
+            type="button"
+            [disabled]="busy"
+            (click)="submit(profile, true)"
+          >
+            Deactivate
+          </button>
+        }
+      </div>
+    </form>
+  </dialog>
   <form class="filters" (ngSubmit)="load()">
     <input
       type="search"
@@ -41,7 +152,7 @@
   } @else if (!total) {
     <p>No matches. Try a different name or clear filters.</p>
   } @else {
-    <pay-dashboard [groups]="groups"/>
+    <pay-dashboard [groups]="groups" [bands]="bands" />
     <div>
       <h2>
         Employees <span>{{ total | number }}</span>
@@ -78,7 +189,10 @@
               <td>
                 <b>{{ codes[r.country] }} {{ r.amount | number: "1.2-2" }}</b>
               </td>
-              <td><button (click)="history.open(r)">Review →</button></td>
+              <td>
+                <button (click)="history.open(r)">Review →</button>
+                <button (click)="show(profile, r)">Edit</button>
+              </td>
             </tr>
           }
         </tbody>
@@ -86,4 +200,5 @@
     </div>
   }
 </main>
-<salary-history #history (saved)="refresh($event)"/>
+<salary-history #history (saved)="refresh($event)" />
+

@@ -1,18 +1,58 @@
 <section>
-      @for (g of groups; track g.country) {
-        <article>
-          <div>
-            <b>{{ g.country }}</b
-            ><span>{{ g.people | number }} staff</span>
-          </div>
-          <p>Annual payroll · {{ codes[g.country] }}</p>
-          <strong>{{ g.payroll | number: "1.2-2" }}</strong>
-          <div>
-            Mean <b>{{ g.mean | number: "1.2-2" }}</b>
-          </div>
-          <div>
-            Median <b>{{ g.median | number: "1.2-2" }}</b>
-          </div>
-        </article>
-      }
-    </section>
+  @for (g of groups; track g.country) {
+    <article>
+      <div>
+        <b>{{ g.country }}</b
+        ><span>{{ g.people | number }} staff</span>
+      </div>
+      <p>Annual payroll · {{ codes[g.country] }}</p>
+      <strong>{{ g.payroll | number: "1.2-2" }}</strong>
+      <div>
+        Mean <b>{{ g.mean | number: "1.2-2" }}</b>
+      </div>
+      <div>
+        Median <b>{{ g.median | number: "1.2-2" }}</b>
+      </div>
+    </article>
+  }
+</section>
+<details>
+  <summary>Pay ranges by department and job title</summary>
+  <p>
+    Band counts use annual salaries in the currency shown. The middle band
+    includes the lower threshold and excludes the upper threshold.
+  </p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Country</th>
+          <th>Department / Title</th>
+          <th>Min</th>
+          <th>Median</th>
+          <th>Max</th>
+          <th>Below</th>
+          <th>Middle</th>
+          <th>Above or equal</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (b of bands; track $index) {
+          <tr>
+            <td>{{ b.country }} · {{ codes[b.country] }}</td>
+            <td>{{ b.department }}<br />{{ b.title }}</td>
+            <td>{{ b.minimum | number }}</td>
+            <td>{{ b.median | number }}</td>
+            <td>{{ b.maximum | number }}</td>
+            <td>{{ b.lowCount }}<br />&lt; {{ b.floorPay | number }}</td>
+            <td>
+              {{ b.midCount }}<br />{{ b.floorPay | number }} –
+              {{ b.ceilingPay | number }}
+            </td>
+            <td>{{ b.highCount }}<br />≥ {{ b.ceilingPay | number }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

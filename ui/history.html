@@ -13,7 +13,9 @@
     @if (dialogError) {
       <p role="alert">{{ dialogError }}</p>
     }
-    @if (!entries.length && !dialogError) { <p>Loading history…</p> }
+    @if (!entries.length && !dialogError) {
+      <p>Loading history…</p>
+    }
     @if (entries.length) {
       <form (ngSubmit)="save(editor)" ngNativeValidate>
         <label

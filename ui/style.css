@@ -193,4 +193,24 @@ hr {
     font-size: 15px;
   }
 }
-article label input{display:block;width:100%;margin:6px 0 18px}
+article label input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 18px;
+}
+summary,
+.export {
+  color: #006859;
+  cursor: pointer;
+  font-weight: 650;
+}
+details {
+  margin: 18px 0;
+}
+dialog label {
+  display: block;
+  margin: 12px 0;
+}
+dialog select {
+  width: 100%;
+}

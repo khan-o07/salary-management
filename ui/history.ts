@@ -1,15 +1,28 @@
-import {Component,inject,ChangeDetectorRef,Input,Output,EventEmitter,ViewChild,ElementRef} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {Api,Employee,Entry,Summary,codes} from './api';
-import template from './history.html?raw';
-@Component({selector:'salary-history',imports:[FormsModule,CommonModule],template})
+import {
+  Component,
+  inject,
+  ChangeDetectorRef,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+} from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
+import { Api, Employee, Entry, Summary, codes } from "./api";
+import template from "./history.html?raw";
+@Component({
+  selector: "salary-history",
+  imports: [FormsModule, CommonModule],
+  template,
+})
 export class SalaryHistory {
- @ViewChild('editor') editor!:ElementRef<HTMLDialogElement>;
- @Output() saved=new EventEmitter<string>();
- private api=inject(Api);
- private view=inject(ChangeDetectorRef);
- codes=codes;
+  @ViewChild("editor") editor!: ElementRef<HTMLDialogElement>;
+  @Output() saved = new EventEmitter<string>();
+  private api = inject(Api);
+  private view = inject(ChangeDetectorRef);
+  codes = codes;
   selected?: Employee;
   entries: Entry[] = [];
   amount = "";
@@ -59,4 +72,3 @@ export class SalaryHistory {
     }
   }
 }
-
