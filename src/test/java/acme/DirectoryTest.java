@@ -50,4 +50,18 @@ class DirectoryTest {
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
                 .hasMessageContaining("409");
     }
+
+    @Autowired Employees employees;
+
+    @Test void archivedProfilesKeepTheirHistory() {
+        var profile = new Employees.Profile(10001,"Sam","Canada","Sales","Lead",java.math.BigDecimal.TEN);
+        employees.add(profile);
+        employees.edit(10001,new Employees.Edit("Alex","Finance","Analyst"));
+        assertThat(directory.search("10001","","",0).rows().getFirst().name()).isEqualTo("Alex");
+        employees.deactivate(10001);
+        assertThat(directory.search("10001","","",0).rows()).isEmpty();
+        assertThat(revisions.history(10001)).hasSize(1);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> employees.add(profile))
+            .hasMessageContaining("409");
+    }
 }

@@ -15,7 +15,7 @@ class SalaryRepository {
 
     private static final String FILTER = """
          FROM employee e JOIN revision r ON e.id=r.employee_id AND e.version=r.version
-         WHERE (locate(lower(:q),lower(e.name))>0 OR cast(e.id as varchar)=:q)
+         WHERE e.active AND (locate(lower(:q),lower(e.name))>0 OR cast(e.id as varchar)=:q)
            AND (:country='' OR country=:country)
            AND (:dept='' OR department=:dept)
         """;
@@ -40,8 +40,27 @@ class SalaryRepository {
     }
 
     boolean advance(int id, int version) {
-        return db.sql("UPDATE employee SET version=version+1 WHERE id=? AND version=?")
+        return db.sql("UPDATE employee SET version=version+1 WHERE active AND id=? AND version=?")
                 .params(id, version).update() == 1;
+    }
+
+    boolean exists(int id) {
+        return db.sql("SELECT count(*) FROM employee WHERE id=?").param(id).query(Integer.class).single()>0;
+    }
+
+    void insert(Employees.Profile p) {
+        db.sql("INSERT INTO employee(id,name,country,department,title) VALUES(?,?,?,?,?)")
+            .params(p.id(),p.name().strip(),p.country(),p.department(),p.title().strip()).update();
+        append(p.id(),new Change(0,p.amount(),"Opening balance"));
+    }
+
+    boolean edit(int id, Employees.Edit edit) {
+        return db.sql("UPDATE employee SET name=?, department=?, title=? WHERE active AND id=?")
+            .params(edit.name().strip(),edit.department(),edit.title().strip(),id).update()==1;
+    }
+
+    boolean deactivate(int id) {
+        return db.sql("UPDATE employee SET active=false WHERE id=? AND active").param(id).update()==1;
     }
 
     void append(int id, Change change) {
