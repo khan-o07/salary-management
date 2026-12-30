@@ -1,0 +1,18 @@
+<section>
+      @for (g of groups; track g.country) {
+        <article>
+          <div>
+            <b>{{ g.country }}</b
+            ><span>{{ g.people | number }} staff</span>
+          </div>
+          <p>Annual payroll · {{ codes[g.country] }}</p>
+          <strong>{{ g.payroll | number: "1.2-2" }}</strong>
+          <div>
+            Mean <b>{{ g.mean | number: "1.2-2" }}</b>
+          </div>
+          <div>
+            Median <b>{{ g.median | number: "1.2-2" }}</b>
+          </div>
+        </article>
+      }
+    </section>

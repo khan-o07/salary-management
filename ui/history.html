@@ -1,0 +1,58 @@
+<dialog
+  #editor
+  (cancel)="saving && $event.preventDefault()"
+  aria-label="Review salary"
+>
+  @if (selected; as person) {
+    <div>
+      <small>EMPLOYEE #{{ person.id }}</small
+      ><button [disabled]="saving" (click)="editor.close()">Close</button>
+    </div>
+    <h2>{{ person.name }}</h2>
+    {{ person.title }} · {{ person.country }}
+    @if (dialogError) {
+      <p role="alert">{{ dialogError }}</p>
+    }
+    @if (!entries.length && !dialogError) { <p>Loading history…</p> }
+    @if (entries.length) {
+      <form (ngSubmit)="save(editor)" ngNativeValidate>
+        <label
+          >New annual salary ({{ codes[person.country] }})
+          <input
+            required
+            name="amount"
+            inputmode="decimal"
+            pattern="[0-9]{1,12}([.][0-9]{1,2})?"
+            [(ngModel)]="amount"
+        /></label>
+        <label
+          >Reason<input
+            required
+            maxlength="200"
+            name="reason"
+            [(ngModel)]="reason"
+        /></label>
+        <button
+          class="primary"
+          [disabled]="
+            saving ||
+            !reason.trim() ||
+            !(+amount > 0) ||
+            +amount === entries[0].amount
+          "
+        >
+          Save salary
+        </button>
+      </form>
+      <h3>Salary history</h3>
+      @for (e of entries; track e.version) {
+        <hr />
+        <div>
+          <b>{{ codes[person.country] }} {{ e.amount | number: "1.2-2" }}</b
+          >{{ e.changedAt | date: "medium" }}
+        </div>
+        <p>{{ e.reason }}</p>
+      }
+    }
+  }
+</dialog>

@@ -193,3 +193,4 @@ hr {
     font-size: 15px;
   }
 }
+article label input{display:block;width:100%;margin:6px 0 18px}
