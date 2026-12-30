@@ -44,6 +44,12 @@ class SalaryRepository {
                 .params(id, version).update() == 1;
     }
 
+    List<Employee> exportRows(String q,String country,String department) {
+        return db.sql("SELECT e.*, amount " + FILTER + " ORDER BY id")
+            .param("q",q.strip()).param("country",country).param("dept",department)
+            .query(Employee.class).list();
+    }
+
     boolean exists(int id) {
         return db.sql("SELECT count(*) FROM employee WHERE id=?").param(id).query(Integer.class).single()>0;
     }

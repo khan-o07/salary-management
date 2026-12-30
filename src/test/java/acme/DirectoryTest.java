@@ -64,4 +64,19 @@ class DirectoryTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> employees.add(profile))
             .hasMessageContaining("409");
     }
+
+    @Autowired Spreadsheet sheet;
+
+    @Test void invalidBatchDoesNotPartiallyImport() {
+        var result=sheet.upload(Spreadsheet.HEADER+"\n12001,Alex,Canada,Sales,Lead,100\n1,,Canada,Sales,Lead,-1");
+        assertThat(result.errors()).hasSize(3).allMatch(e->e.startsWith("Row 3"));
+        assertThat(directory.search("12001","","",0).rows()).isEmpty();
+    }
+
+    @Test void quotedFieldsAndExportFilters() throws Exception {
+        assertThat(sheet.upload(Spreadsheet.HEADER+"\n12002,\"Smith, Jo\",Canada,Sales,=Formula,12.50").added())
+            .isEqualTo(1);
+        assertThat(sheet.download("12002","Canada","Sales")).contains("\"Smith, Jo\"","'=Formula","12.50");
+        assertThat(sheet.download("","India","Sales").lines().count()).isEqualTo(501);
+    }
 }
