@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!package*.json
+!tsconfig.json
+!index.html
+!ui/
+!ui/**
+!pom.xml
+!src/
+!src/**

@@ -1,0 +1,9 @@
+data/
+.env*
+.git/
+target/
+node_modules/
+dist/
+*.log
+test-results/
+demo.webm
