@@ -1,8 +1,11 @@
 # ACME Salary Management
 
+[Open the live demo](https://salary-management-production-b31b60a3.up.railway.app/login) · Sign in as **hr** with the demo password supplied separately. Use synthetic data only.
+
 A Spring Boot and Angular workspace for HR to manage annual base pay across 10,000 synthetic employees. Search, import profiles, review pay ranges, record changes and export the filtered directory.
 
 [Requirements](REQUIREMENTS.md) · [Architecture and decisions](DESIGN.md) · [AI prompts and review](AI-USAGE.md) · [Video walkthrough](demo.webm)
+
 ## Run locally
 
 Use JDK 21 or 25, Maven 3.9, Node 22.15+ and npm. Run from the repository root in PowerShell.
@@ -36,6 +39,6 @@ Choose Canada, India, United Kingdom or United States and Engineering, Finance, 
 
 ## Single-service hosting
 
-The Dockerfile builds Angular into the Spring Boot JAR. Deploy one replica behind HTTPS with a persistent volume mounted at /data. Set HR_PASSWORD in the host's secret variables and let the host supply PORT. Never commit credentials. H2 uses /data/acme inside the container. The initial deployment seeds synthetic records. It does not upload a developer's database.
+The Dockerfile builds Angular into the Spring Boot JAR. Deploy one replica behind HTTPS with a persistent volume mounted at /data. On Railway, set SERVER_FORWARD_HEADERS_STRATEGY=framework to preserve HTTPS redirects. Set HR_PASSWORD in the host's secret variables and let the host supply PORT. Never commit credentials. H2 uses /data/acme inside the container. The initial deployment seeds synthetic records. It does not upload a developer's database.
 
-Before sharing a hosted instance, sign in, record a test change, restart the service and verify the revision and current pay. Use only synthetic data. For production, add SSO, audit identities, recovery drills and an approved salary-band policy.
+Verified on Railway by recording a one-cent change for synthetic employee 9, replacing the container, checking the persisted revision and restoring the original salary. Both test entries remain in history. Use only synthetic data. For production, add SSO, audit identities, recovery drills and an approved salary-band policy.

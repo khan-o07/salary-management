@@ -6,7 +6,7 @@ The user supplied the assessment, chose Java and Angular, requested incremental 
 
 > Deploy this app as a single service with the simplest free option. Keep salary changes across restarts, keep secrets in environment variables, and add the live URL to the README.
 
-One container packages the client and API. The runtime requires HR_PASSWORD and /data. A temporary filesystem would lose H2 changes. Hosting needs provider authentication and verification.
+One container packages the client and API. The runtime requires HR_PASSWORD and /data. A temporary filesystem would lose H2 changes. The Railway deployment passed an authenticated persistence check after container replacement. Forwarded headers corrected an HTTP redirect behind the HTTPS proxy.
 
 > Refactor the backend into controller, service and repository layers with DTOs, validation and consistent error responses. Keep behaviour unchanged and all tests passing.
 
