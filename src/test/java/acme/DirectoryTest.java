@@ -36,4 +36,18 @@ class DirectoryTest {
         assertThat(group.mean()).isEqualByComparingTo("300");
         assertThat(group.payroll()).isEqualByComparingTo("600");
     }
+
+    @Autowired Revisions revisions;
+
+    @Test void staleWriterCannotOverwriteRaise() {
+        var raise = new Revisions.Change(1,new java.math.BigDecimal("65000.01")," Review ");
+        revisions.change(1,raise);
+        assertThat(revisions.history(1)).extracting(Revisions.Entry::reason)
+                .containsExactly("Review","Opening balance");
+        assertThat(directory.search("1","","",0).groups().getFirst().payroll())
+                .isEqualByComparingTo("65000.01");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> revisions.change(1,raise))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("409");
+    }
 }
