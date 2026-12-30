@@ -79,4 +79,17 @@ class DirectoryTest {
         assertThat(sheet.download("12002","Canada","Sales")).contains("\"Smith, Jo\"","'=Formula","12.50");
         assertThat(sheet.download("","India","Sales").lines().count()).isEqualTo(501);
     }
+
+    @Test void bandsUseLocalBoundariesAndExcludeOtherCountries() {
+        db.update("update employee set title='Test' where id in (1,5,9)");
+        db.update("update revision set amount=case employee_id when 1 then 800000 when 5 then 900000 else 1500000 end where employee_id in(1,5,9)");
+        db.update("update employee set department='Sales' where id in(1,5,9)");
+        var result=directory.search("","India","Sales",0);
+        var band=result.bands().stream().filter(b->b.title().equals("Test")).findFirst().orElseThrow();
+        assertThat(band.minimum()).isEqualByComparingTo("800000");
+        assertThat(band.maximum()).isEqualByComparingTo("1500000");
+        assertThat(band.median()).isEqualByComparingTo("900000");
+        assertThat(java.util.List.of(band.lowCount(),band.midCount(),band.highCount())).containsExactly(1,1,1);
+        assertThat(result.bands()).allMatch(b->b.country().equals("India"));
+    }
 }

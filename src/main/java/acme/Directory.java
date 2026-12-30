@@ -16,7 +16,10 @@ class Directory {
     record Employee(int id, String name, String country, String department, String title,
                     BigDecimal amount, int version) {}
     record Summary(String country, int people, BigDecimal payroll, BigDecimal mean, BigDecimal median) {}
-    record Result(List<Employee> rows, List<Summary> groups) {}
+    record Band(String country,String department,String title,BigDecimal minimum,
+                BigDecimal maximum,BigDecimal median,int lowCount,int midCount,int highCount,
+                int floorPay,int ceilingPay) {}
+    record Result(List<Employee> rows, List<Summary> groups, List<Band> bands) {}
 
     @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
     public Result search(String q, String country, String department, int page) {

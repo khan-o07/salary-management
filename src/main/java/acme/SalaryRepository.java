@@ -29,7 +29,21 @@ class SalaryRepository {
                        round(avg(amount),2) AS mean, round(median(amount),2) AS median
                 """ + FILTER + " GROUP BY country ORDER BY country")
                 .params(filters).query(Summary.class).list();
-        return new Result(rows, groups);
+        var bands = db.sql("""
+                SELECT country,department,title,min(amount) AS minimum,max(amount) AS maximum,
+                    round(median(amount),2) AS median,
+                    count(case when amount < floor_pay then 1 end) AS low_count,
+                    count(case when amount >= floor_pay and amount < ceiling_pay then 1 end) AS mid_count,
+                    count(case when amount >= ceiling_pay then 1 end) AS high_count,
+                    floor_pay, ceiling_pay
+                FROM (SELECT country,department,title,amount,
+                  case country when 'India' then 900000 else 60000 end AS floor_pay,
+                  case country when 'India' then 1500000 else 100000 end AS ceiling_pay
+                """ + FILTER + """
+                ) matched GROUP BY country,department,title,floor_pay,ceiling_pay
+                ORDER BY country,department,title
+                """).params(filters).query(Band.class).list();
+        return new Result(rows, groups, bands);
     }
 
     List<Entry> history(int id) {
