@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#516075;font:14px/1.5 system-ui}
+header{background:#102e32;color:#d2e4e2}
+nav,main{max-width:1210px;margin:auto;padding:20px 4%}
+nav{display:flex;align-items:center;gap:24px}
+nav strong{color:#a4f4d0;font-size:20px;letter-spacing:2px}
+a{margin-left:auto;color:white}
+main{padding-top:36px}
+h1,h2,h3,b,strong{color:#132f37}
+h1{font-size:36px;letter-spacing:-1.3px;margin:3px 0 22px}
+small{font-weight:750;letter-spacing:2px;color:#09755f}
+.filters,div,aside{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button,input,select{font:inherit;border:1px solid #d5dee4;border-radius:8px;padding:10px 14px;background:white;color:#20404a}
+input{flex:1;min-width:220px}
+button{cursor:pointer;font-weight:600;color:#006859}
+button:hover{background:#e1f3ed}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:#087661;color:white;border-color:transparent}
+.primary:hover{background:#095747}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin:24px 0}
+article,.scroll,dialog{border:1px solid #dfe6ea;border-radius:14px;background:white;box-shadow:0 3px 7px #19374406}
+article{padding:20px}
+article strong{display:block;font-size:23px;margin-bottom:16px}
+article p{margin:18px 0 0}
+article div{margin:4px 0}
+span{font-size:12px;background:#def5ee;color:#086859;padding:4px 9px;border-radius:20px}
+.scroll{display:block;overflow:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:13px 20px;border-bottom:1px solid #ecf0f2}
+th{background:#e9eff2;font-size:13px}
+tr:hover{background:#f6fbfa}
+td button,aside button{padding:6px 11px}
+dialog{width:460px;padding:26px;color:inherit;overflow-wrap:anywhere}
+dialog::backdrop{background:#0d273777}
+dialog input{display:block;width:100%;margin:6px 0 14px}
+dialog form{margin:22px 0}
+hr{border:0;border-top:1px solid #dde5e8}
+[role=alert]{color:#b21c32}
+@media(max-width:640px){.filters>*{width:100%}nav{font-size:12px;gap:10px}nav strong{font-size:15px}}
