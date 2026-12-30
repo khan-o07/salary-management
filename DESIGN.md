@@ -1,16 +1,33 @@
 # Design
 
-Angular renders one workspace served by Spring Boot. A single HR login protects both HTML and JSON with session authentication and CSRF protection. H2 persists to a local volume.
+```mermaid
+flowchart LR
+  HR[HR browser] --> UI[Angular screens]
+  UI --> API[Shared API service]
+  API -->|Session and CSRF| Web[Spring MVC controllers]
+  Web --> Ops[Directory, Employees, Revisions, Spreadsheet]
+  Ops --> Repo[SalaryRepository]
+  Repo --> Store[(H2 on /data)]
+```
 
-## Data
+Spring serves Angular and JSON from one origin. Login uses Spring Security's session and CSRF token. Controllers validate request DTOs. Services own transactions. The repository binds SQL parameters. MVC errors use Problem Details. CSV row failures return a report so HR can fix the whole file at once.
 
-Employee(id, name, country, department, title, version) owns many Revision(employee_id, version, amount DECIMAL(14,2), changed_at, reason). The composite primary key orders history. Employee.version points to current pay. A conditional update advances the version and inserts a revision in one transaction. A failed insert rolls back both. Country determines currency.
+## Records and consistency
 
-## Screens and API
+Employee stores ID, name, country, department, title, active status and current version. Revision stores employee ID, version, decimal amount, timestamp and reason. Its composite primary key preserves order. A conditional version increment and insert commit together. A stale salary write returns 409. Profile edits use last-write-wins. Deactivation preserves the history endpoint and reserves the ID.
 
-- Directory and country summaries share filters. GET /api/employees?q=&country=&department=&page= returns 25 rows and grouped totals, mean and median across all matches. Stable ID order keeps paging predictable.
-- Detail dialog loads GET /api/employees/{id}/history newest first. POST to the same path takes version, amount and reason. On conflict (409) reopen to inspect the latest change. Validation failures (400) keep the form open.
+## Screens and routes
 
-## Trade-offs
+| Screen | Request under /api |
+| --- | --- |
+| Login | GET /token, then Spring form POST /login outside the API |
+| Directory and dashboard | GET /employees with q, department, country and zero-based page |
+| Employee form | POST /employees, PUT or DELETE /employees/{id} |
+| Salary dialog | GET or POST /employees/{id}/history |
+| Spreadsheet transfer | GET /employees/csv with filters or POST multipart file |
 
-SQL aggregation and offset pagination keep the browser payload small. Scanning names and computing medians on demand is reasonable for 10k profiles. Measure before adding search indexes or caching. File storage simplifies a single instance demo. Multiple replicas would require a shared database and session store.
+## Trade-offs and performance
+
+The page and reports share a repeatable-read transaction. Stable ID order limits each directory response to 25 profiles plus aggregated groups. Name matching scans rows. Medians and bands run across all matches, so high title cardinality increases payload size. Measure query plans before caching. Bands are illustrative reporting buckets, not compensation targets. Thresholds are 900,000 and 1,500,000 INR in India and 60,000 and 100,000 local units elsewhere. Each threshold belongs to the higher band.
+
+CSV validates at most 10,000 records and 5 MB before writing. Imports check each ID and insert in one transaction. Exports buffer all matches and neutralize leading spreadsheet formula characters. At larger scale, batch lookups and stream exports. A single H2 volume is easy to operate but limits the service to one replica. Back up the volume and move to a shared database before scaling horizontally.
