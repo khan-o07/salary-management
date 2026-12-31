@@ -1,4 +1,8 @@
-package acme;
+package acme.service;
+
+import acme.dto.CreateEmployee;
+import acme.dto.ImportReport;
+import acme.repository.SalaryRepository;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -9,35 +13,35 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class Spreadsheet {
-    static final String HEADER="id,name,country,department,title,amount";
-    record Report(int added,List<String> errors) {}
+public class SpreadsheetService {
+    public static final String HEADER="id,name,country,department,title,amount";
+
     private final SalaryRepository repository;
     private final Validator validator;
 
-    Spreadsheet(SalaryRepository repository, Validator validator) {
+    SpreadsheetService(SalaryRepository repository, Validator validator) {
         this.repository=repository;
         this.validator=validator;
     }
 
     @Transactional
-    public Report upload(String csv) {
-        var pending = new ArrayList<Employees.Profile>();
+    public ImportReport upload(String csv) {
+        var pending = new ArrayList<CreateEmployee>();
         var errors = new ArrayList<String>();
         var ids = new HashSet<Integer>();
         var format = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).setTrim(true).get();
         try (var parser = CSVParser.parse(csv.replaceFirst("^\uFEFF",""),format)) {
             if (!parser.getHeaderNames().equals(List.of(HEADER.split(","))))
-                return new Report(0,List.of("Row 1 expected "+HEADER));
+                return new ImportReport(0,List.of("Row 1 expected "+HEADER));
             for (CSVRecord row:parser) {
                 String prefix="Row "+(row.getRecordNumber()+1)+" — ";
-                if(row.getRecordNumber()>10000) return new Report(0,List.of("Limit 10000 rows"));
+                if(row.getRecordNumber()>10000) return new ImportReport(0,List.of("Limit 10000 rows"));
                 if(row.size()!=6) {
                     errors.add(prefix+"expected six columns");
                     continue;
                 }
                 try {
-                    var profile=new Employees.Profile(Integer.parseInt(row.get(0)),row.get(1),
+                    var profile=new CreateEmployee(Integer.parseInt(row.get(0)),row.get(1),
                         row.get(2),row.get(3),row.get(4),new BigDecimal(row.get(5)));
                     for(var violation:validator.validate(profile))
                         errors.add(prefix+violation.getPropertyPath()+" "+violation.getMessage());
@@ -51,17 +55,17 @@ class Spreadsheet {
         } catch(IOException | UncheckedIOException | IllegalArgumentException invalid) {
             errors.add("Malformed CSV near row "+(pending.size()+2));
         }
-        if(!errors.isEmpty()) return new Report(0,errors);
-        if(pending.isEmpty()) return new Report(0,List.of("No employee rows"));
+        if(!errors.isEmpty()) return new ImportReport(0,errors);
+        if(pending.isEmpty()) return new ImportReport(0,List.of("No employee rows"));
         pending.forEach(repository::insert);
-        return new Report(pending.size(),List.of());
+        return new ImportReport(pending.size(),List.of());
     }
 
     private String safe(String value) {
         return "=+-@".indexOf(value.stripLeading().charAt(0))>=0 ? "'"+value : value;
     }
 
-    String download(String q,String country,String department) throws IOException {
+    public String download(String q,String country,String department) throws IOException {
         var out=new StringWriter();
         try(var printer=new CSVPrinter(out,CSVFormat.DEFAULT)) {
             printer.printRecord((Object[])HEADER.split(","));

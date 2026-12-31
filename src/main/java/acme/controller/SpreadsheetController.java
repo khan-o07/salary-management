@@ -1,4 +1,7 @@
-package acme;
+package acme.controller;
+
+import acme.dto.ImportReport;
+import acme.service.SpreadsheetService;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -9,14 +12,14 @@ import java.nio.charset.StandardCharsets;
 @RestController
 @RequestMapping("/api/employees/csv")
 class SpreadsheetController {
-    private final Spreadsheet sheet;
+    private final SpreadsheetService sheet;
 
-    SpreadsheetController(Spreadsheet sheet) {
+    SpreadsheetController(SpreadsheetService sheet) {
         this.sheet=sheet;
     }
 
     @PostMapping
-    Spreadsheet.Report upload(@RequestParam MultipartFile file) throws IOException {
+    ImportReport upload(@RequestParam MultipartFile file) throws IOException {
         return sheet.upload(new String(file.getBytes(),StandardCharsets.UTF_8));
     }
 

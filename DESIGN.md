@@ -5,12 +5,12 @@ flowchart LR
   HR[HR browser] --> UI[Angular screens]
   UI --> API[Shared API service]
   API -->|Session and CSRF| Web[Spring MVC controllers]
-  Web --> Ops[Directory, Employees, Revisions, Spreadsheet]
+  Web --> Ops[DirectoryService, EmployeeService, RevisionService, SpreadsheetService]
   Ops --> Repo[SalaryRepository]
   Repo --> Store[(H2 on /data)]
 ```
 
-Spring serves Angular and JSON from one origin. Login uses Spring Security's session and CSRF token. Controllers validate request DTOs. Services own transactions. The repository binds SQL parameters. MVC errors use Problem Details. CSV row failures return a report so HR can fix the whole file at once.
+Spring serves Angular and JSON from one origin. Login uses Spring Security's session and CSRF token. Controllers validate request records from the dto package. Services own transactions and signal missing employees or conflicts without depending on HTTP. ApiErrors maps those exceptions to 404 or 409 and validation failures to 400. The repository binds SQL parameters. MVC errors use Problem Details. CSV row failures return a report so HR can fix the whole file at once.
 
 ## Records and consistency
 

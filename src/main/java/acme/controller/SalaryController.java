@@ -1,4 +1,10 @@
-package acme;
+package acme.controller;
+
+import acme.dto.DirectoryResult;
+import acme.dto.SalaryChange;
+import acme.dto.SalaryEntry;
+import acme.service.DirectoryService;
+import acme.service.RevisionService;
 
 import java.util.List;
 import jakarta.validation.Valid;
@@ -8,10 +14,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 class SalaryController {
-    private final Directory directory;
-    private final Revisions revisions;
+    private final DirectoryService directory;
+    private final RevisionService revisions;
 
-    SalaryController(Directory directory, Revisions revisions) {
+    SalaryController(DirectoryService directory, RevisionService revisions) {
         this.directory = directory;
         this.revisions = revisions;
     }
@@ -22,7 +28,7 @@ class SalaryController {
     }
 
     @GetMapping("/api/employees")
-    public Directory.Result search(@RequestParam(defaultValue="") @Size(max=80) String q,
+    public DirectoryResult search(@RequestParam(defaultValue="") @Size(max=80) String q,
                   @RequestParam(defaultValue="") String country,
                   @RequestParam(defaultValue="") String department,
                   @RequestParam(defaultValue="0") @Min(0) @Max(100000) int page) {
@@ -30,13 +36,13 @@ class SalaryController {
     }
 
     @GetMapping("/api/employees/{id}/history")
-    List<Revisions.Entry> history(@PathVariable int id) {
+    List<SalaryEntry> history(@PathVariable int id) {
         return revisions.history(id);
     }
 
     @PostMapping("/api/employees/{id}/history")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    void change(@PathVariable int id, @Valid @RequestBody Revisions.Change change) {
+    void change(@PathVariable int id, @Valid @RequestBody SalaryChange change) {
         revisions.change(id,change);
     }
 }

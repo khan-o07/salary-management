@@ -1,12 +1,18 @@
-package acme;
+package acme.repository;
+
+import acme.dto.CountrySummary;
+import acme.dto.CreateEmployee;
+import acme.dto.DirectoryResult;
+import acme.dto.EditEmployee;
+import acme.dto.EmployeeDto;
+import acme.dto.SalaryBand;
+import acme.dto.SalaryEntry;
 
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import acme.Directory.*;
-import acme.Revisions.*;
 
 @org.springframework.stereotype.Repository
-class SalaryRepository {
+public class SalaryRepository {
     private final JdbcClient db;
 
     SalaryRepository(JdbcClient db) {
@@ -20,15 +26,15 @@ class SalaryRepository {
            AND (:dept='' OR department=:dept)
         """;
 
-    Result search(String q, String country, String department, int page) {
+    public DirectoryResult search(String q, String country, String department, int page) {
         var filters = java.util.Map.of("q",q.strip(),"country",country,"dept",department);
         var rows = db.sql("SELECT e.*, amount " + FILTER + " ORDER BY id LIMIT 25 OFFSET :start")
-                .params(filters).param("start",page*25).query(Employee.class).list();
+                .params(filters).param("start",page*25).query(EmployeeDto.class).list();
         var groups = db.sql("""
                 SELECT country, count(*) AS people, sum(amount) AS payroll,
                        round(avg(amount),2) AS mean, round(median(amount),2) AS median
                 """ + FILTER + " GROUP BY country ORDER BY country")
-                .params(filters).query(Summary.class).list();
+                .params(filters).query(CountrySummary.class).list();
         var bands = db.sql("""
                 SELECT country,department,title,min(amount) AS minimum,max(amount) AS maximum,
                     round(median(amount),2) AS median,
@@ -42,49 +48,49 @@ class SalaryRepository {
                 """ + FILTER + """
                 ) matched GROUP BY country,department,title,floor_pay,ceiling_pay
                 ORDER BY country,department,title
-                """).params(filters).query(Band.class).list();
-        return new Result(rows, groups, bands);
+                """).params(filters).query(SalaryBand.class).list();
+        return new DirectoryResult(rows, groups, bands);
     }
 
-    List<Entry> history(int id) {
+    public List<SalaryEntry> history(int id) {
         return db.sql("""
                 SELECT version, amount, changed_at, reason FROM revision
                 WHERE employee_id=? ORDER BY version DESC
-                """).param(id).query(Entry.class).list();
+                """).param(id).query(SalaryEntry.class).list();
     }
 
-    boolean advance(int id, int version) {
+    public boolean advance(int id, int version) {
         return db.sql("UPDATE employee SET version=version+1 WHERE active AND id=? AND version=?")
                 .params(id, version).update() == 1;
     }
 
-    List<Employee> exportRows(String q,String country,String department) {
+    public List<EmployeeDto> exportRows(String q,String country,String department) {
         return db.sql("SELECT e.*, amount " + FILTER + " ORDER BY id")
             .param("q",q.strip()).param("country",country).param("dept",department)
-            .query(Employee.class).list();
+            .query(EmployeeDto.class).list();
     }
 
-    boolean exists(int id) {
+    public boolean exists(int id) {
         return db.sql("SELECT count(*) FROM employee WHERE id=?").param(id).query(Integer.class).single()>0;
     }
 
-    void insert(Employees.Profile p) {
+    public void insert(CreateEmployee p) {
         db.sql("INSERT INTO employee(id,name,country,department,title) VALUES(?,?,?,?,?)")
             .params(p.id(),p.name().strip(),p.country(),p.department(),p.title().strip()).update();
-        append(p.id(),new Change(0,p.amount(),"Opening balance"));
+        append(p.id(), 1, p.amount(), "Opening balance");
     }
 
-    boolean edit(int id, Employees.Edit edit) {
+    public boolean edit(int id, EditEmployee edit) {
         return db.sql("UPDATE employee SET name=?, department=?, title=? WHERE active AND id=?")
             .params(edit.name().strip(),edit.department(),edit.title().strip(),id).update()==1;
     }
 
-    boolean deactivate(int id) {
+    public boolean deactivate(int id) {
         return db.sql("UPDATE employee SET active=false WHERE id=? AND active").param(id).update()==1;
     }
 
-    void append(int id, Change change) {
+    public void append(int id, int version, java.math.BigDecimal amount, String reason) {
         db.sql("INSERT INTO revision(employee_id,version,amount,reason) VALUES(?,?,?,?)")
-                .params(id, change.version()+1, change.amount(), change.reason().strip()).update();
+                .params(id, version, amount, reason).update();
     }
 }

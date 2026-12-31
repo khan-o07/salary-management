@@ -1,5 +1,15 @@
 package acme;
 
+import acme.dto.CreateEmployee;
+import acme.dto.EditEmployee;
+import acme.dto.SalaryChange;
+import acme.dto.SalaryEntry;
+import acme.service.DirectoryService;
+import acme.service.EmployeeService;
+import acme.service.RecordConflict;
+import acme.service.RevisionService;
+import acme.service.SpreadsheetService;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,7 +29,7 @@ class DirectoryTest {
             """, Integer.class)).isEqualTo(10000);
     }
 
-    @Autowired Directory directory;
+    @Autowired DirectoryService directory;
 
     @Test void paginationDoesNotLimitTotals() {
         var result = directory.search("", "India", "Sales", 1);
@@ -37,44 +47,43 @@ class DirectoryTest {
         assertThat(group.payroll()).isEqualByComparingTo("600");
     }
 
-    @Autowired Revisions revisions;
+    @Autowired RevisionService revisions;
 
     @Test void staleWriterCannotOverwriteRaise() {
-        var raise = new Revisions.Change(1,new java.math.BigDecimal("65000.01")," Review ");
+        var raise = new SalaryChange(1,new java.math.BigDecimal("65000.01")," Review ");
         revisions.change(1,raise);
-        assertThat(revisions.history(1)).extracting(Revisions.Entry::reason)
+        assertThat(revisions.history(1)).extracting(SalaryEntry::reason)
                 .containsExactly("Review","Opening balance");
         assertThat(directory.search("1","","",0).groups().getFirst().payroll())
                 .isEqualByComparingTo("65000.01");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> revisions.change(1,raise))
-                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
-                .hasMessageContaining("409");
+                .isInstanceOf(RecordConflict.class);
     }
 
-    @Autowired Employees employees;
+    @Autowired EmployeeService employees;
 
     @Test void archivedProfilesKeepTheirHistory() {
-        var profile = new Employees.Profile(10001,"Sam","Canada","Sales","Lead",java.math.BigDecimal.TEN);
+        var profile = new CreateEmployee(10001,"Sam","Canada","Sales","Lead",java.math.BigDecimal.TEN);
         employees.add(profile);
-        employees.edit(10001,new Employees.Edit("Alex","Finance","Analyst"));
+        employees.edit(10001,new EditEmployee("Alex","Finance","Analyst"));
         assertThat(directory.search("10001","","",0).rows().getFirst().name()).isEqualTo("Alex");
         employees.deactivate(10001);
         assertThat(directory.search("10001","","",0).rows()).isEmpty();
         assertThat(revisions.history(10001)).hasSize(1);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> employees.add(profile))
-            .hasMessageContaining("409");
+            .isInstanceOf(RecordConflict.class);
     }
 
-    @Autowired Spreadsheet sheet;
+    @Autowired SpreadsheetService sheet;
 
     @Test void invalidBatchDoesNotPartiallyImport() {
-        var result=sheet.upload(Spreadsheet.HEADER+"\n12001,Alex,Canada,Sales,Lead,100\n1,,Canada,Sales,Lead,-1");
+        var result=sheet.upload(SpreadsheetService.HEADER+"\n12001,Alex,Canada,Sales,Lead,100\n1,,Canada,Sales,Lead,-1");
         assertThat(result.errors()).hasSize(3).allMatch(e->e.startsWith("Row 3"));
         assertThat(directory.search("12001","","",0).rows()).isEmpty();
     }
 
     @Test void quotedFieldsAndExportFilters() throws Exception {
-        assertThat(sheet.upload(Spreadsheet.HEADER+"\n12002,\"Smith, Jo\",Canada,Sales,=Formula,12.50").added())
+        assertThat(sheet.upload(SpreadsheetService.HEADER+"\n12002,\"Smith, Jo\",Canada,Sales,=Formula,12.50").added())
             .isEqualTo(1);
         assertThat(sheet.download("12002","Canada","Sales")).contains("\"Smith, Jo\"","'=Formula","12.50");
         assertThat(sheet.download("","India","Sales").lines().count()).isEqualTo(501);
