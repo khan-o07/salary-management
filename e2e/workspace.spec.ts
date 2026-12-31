@@ -9,6 +9,7 @@ test("HR reviews filtered payroll and revises one salary", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("Username").fill("hr");
   await page.getByPlaceholder("Password").fill("browser-test-only");
+  await pause();
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("10,000", { exact: true })).toBeVisible();
   await pause();
@@ -37,7 +38,7 @@ test("HR reviews filtered payroll and revises one salary", async ({ page }) => {
   await pause();
   await page.getByText("Save salary").click();
   await expect(
-    page.getByRole("status").filter({hasText:"Salary updated"}),
+    page.getByRole("status").filter({ hasText: "Salary updated" }),
   ).toBeVisible();
   await expect(page.locator("article strong")).toHaveText("1,750,000.50");
   await pause();
@@ -61,31 +62,38 @@ test("HR reviews filtered payroll and revises one salary", async ({ page }) => {
   await expect(page.getByText("Alice Chen")).toBeVisible();
   await page.getByText("Edit", { exact: true }).click();
   await page.getByLabel("Job title").fill("Regional manager");
+  await pause();
   await page.getByText("Save employee").click();
   await expect(
-    page.locator("main > .scroll").getByText("Regional manager", { exact: false }),
+    page
+      .locator("main > .scroll")
+      .getByText("Regional manager", { exact: false }),
   ).toBeVisible();
+  await pause();
+  await page.getByText("Export filtered CSV").focus();
   await pause();
   const download = page.waitForEvent("download");
   await page.getByText("Export filtered CSV").click();
   expect((await download).suggestedFilename()).toBe("employees.csv");
   await page.getByText("Edit", { exact: true }).click();
+  await pause();
   page.once("dialog", (d) => d.accept());
   await page.getByText("Deactivate", { exact: true }).click();
-  await expect(page.getByRole("status").filter({hasText:/Employee deactivated/})).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: /Employee deactivated/ }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Import CSV" }).click();
   const upload = (id: string) =>
-    page
-      .getByLabel("Choose CSV")
-      .setInputFiles({
-        name: "people.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from(
-          "id,name,country,department,title,amount\n" +
-            id +
-            ",Alex Hill,Canada,Finance,Analyst,78000",
-        ),
-      });
+    page.getByLabel("Choose CSV").setInputFiles({
+      name: "people.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        "id,name,country,department,title,amount\n" +
+          id +
+          ",Alex Hill,Canada,Finance,Analyst,78000",
+      ),
+    });
+  await pause();
   await upload("9");
   await expect(page.getByText(/duplicate employee ID/)).toBeVisible();
   await pause();
@@ -95,5 +103,3 @@ test("HR reviews filtered payroll and revises one salary", async ({ page }) => {
   ).toBeVisible();
   await pause();
 });
-
-

@@ -5,7 +5,9 @@ export default defineConfig({
   use: {
     channel: "chrome",
     baseURL: "http://127.0.0.1:18442",
-    video: "on",
+    video: process.env.DEMO
+      ? { mode: "on", size: { width: 1360, height: 900 } }
+      : "on",
     viewport: { width: 1360, height: 900 },
   },
   webServer: {
