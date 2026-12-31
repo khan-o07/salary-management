@@ -16,11 +16,12 @@
     "jsdom": "^26.1.0",
     "typescript": "5.8",
     "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^3.2.7"
   },
   "scripts": {
     "test": "playwright test",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config ui/login.vite.mjs",
     "unit": "vitest run ui"
   },
   "private": true,

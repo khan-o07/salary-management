@@ -21,10 +21,14 @@
   </dependencies>
   <build>
     <resources>
+      <resource>
+        <directory>${project.basedir}</directory>
+        <includes><include>demo.webm</include></includes>
+        <targetPath>demo</targetPath>
+      </resource>
       <resource><directory>src/main/resources</directory></resource>
       <resource><directory>dist</directory><targetPath>static</targetPath></resource>
     </resources>
     <plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins>
   </build>
 </project>
-

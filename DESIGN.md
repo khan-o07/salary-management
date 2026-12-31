@@ -17,7 +17,7 @@ flowchart TB
   Repo --> Store[(H2 on /data)]
 ```
 
-Spring serves Angular and JSON from one origin. Login uses Spring Security's session and CSRF token. Controllers validate request records from the dto package. Services own transactions and signal missing employees or conflicts without depending on HTTP. ApiErrors maps those exceptions to 404 or 409 and validation failures to 400. The repository binds SQL parameters. MVC errors use Problem Details. CSV row failures return a report so HR can fix the whole file at once.
+Spring serves Angular and JSON from one origin. The public walkthrough uses only GET or HEAD on /demo and /demo.webm. Spring serves byte ranges for seeking. A self-contained login document keeps the main app assets and API behind authentication. This duplicates some Angular code between the login and app builds. Login uses Spring Security's session and CSRF token. Controllers validate request records from the dto package. Services own transactions and signal missing employees or conflicts without depending on HTTP. ApiErrors maps those exceptions to 404 or 409 and validation failures to 400. The repository binds SQL parameters. MVC errors use Problem Details. CSV row failures return a report so HR can fix the whole file at once.
 
 ## Records and consistency
 
@@ -27,7 +27,7 @@ Employee stores ID, name, country, department, title, active status and current 
 
 | Screen | Request under /api |
 | --- | --- |
-| Login | GET /token, then Spring form POST /login outside the API |
+| Sign-in and write protection | Outside the API, GET /login?csrf and POST /login handle sign-in. Authenticated writes use GET /api/token. |
 | Directory and dashboard | GET /employees with q, department, country and zero-based page |
 | Employee form | POST /employees, PUT or DELETE /employees/{id} |
 | Salary dialog | GET or POST /employees/{id}/history |

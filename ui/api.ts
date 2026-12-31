@@ -32,7 +32,13 @@ export interface Entry {
 @Injectable({ providedIn: "root" })
 export class Api {
   async token(): Promise<string> {
-    const token = await (await this.request("token")).text();
+    const response =
+      globalThis.location?.pathname === "/login"
+        ? await fetch("/login?csrf")
+        : await this.request("token");
+    if (!response.ok || response.redirected)
+      throw new Error("Sign-in unavailable.");
+    const token = await response.text();
     if (!token.trim()) throw new Error("Missing sign-in token.");
     return token;
   }

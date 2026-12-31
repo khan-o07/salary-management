@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ACME · Salary management walkthrough</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #102e32; color: #f4faf8; font: 1rem/1.5 system-ui }
+    main { width: min(94%, 1100px); margin: 4vh auto }
+    header { display: flex; align-items: center; justify-content: space-between }
+    strong { color: #a4f4d0; letter-spacing: .14em }
+    a { color: #a4f4d0; text-underline-offset: 4px }
+    h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 1rem 0 }
+    video { display: block; width: 100%; max-height: 70vh; aspect-ratio: 1360/900;
+            background: #08191b; border-radius: 12px }
+    p { color: #c8dedb; max-width: 76ch }
+  </style>
+</head>
+<body>
+  <main>
+    <header><strong>ACME</strong><a href="/login">HR sign in</a></header>
+    <h1>Salary management walkthrough</h1>
+    <video controls playsinline preload="metadata" aria-label="Salary management demo" aria-describedby="summary">
+      <source src="/demo.webm" type="video/webm">
+      <a href="/demo.webm">Open the WebM recording</a>
+    </video>
+    <p id="summary">39 seconds · Silent demo with synthetic data</p>
+    <p>Follow an HR manager as they filter payroll by country and department, review salary bands,
+       record a raise, manage an employee profile and correct a duplicate ID during CSV import.</p>
+  </main>
+</body>
+</html>

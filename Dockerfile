@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
-COPY pom.xml .
+COPY pom.xml demo.webm .
 COPY src src
 COPY --from=web /build/dist dist
 RUN mvn -B clean package

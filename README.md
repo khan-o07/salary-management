@@ -1,10 +1,10 @@
 # ACME Salary Management
 
-[Open the live demo](https://salary-management-production-b31b60a3.up.railway.app/login) · Sign in as **hr** with the demo password supplied separately. Use synthetic data only.
+[Open the HR app](https://salary-management-production-b31b60a3.up.railway.app/login) · Sign-in is required for the HR workspace. Use synthetic data only.
 
 A Spring Boot and Angular workspace for HR to manage annual base pay across 10,000 synthetic employees. Search, import profiles, review pay ranges, record changes and export the filtered directory.
 
-[Requirements](REQUIREMENTS.md) · [Architecture and decisions](DESIGN.md) · [AI prompts and review](AI-USAGE.md) · [Video walkthrough](demo.webm)
+[Requirements](REQUIREMENTS.md) · [Architecture and decisions](DESIGN.md) · [AI prompts and review](AI-USAGE.md) · [Watch the video without signing in](https://salary-management-production-b31b60a3.up.railway.app/demo)
 
 ## Reviewer walkthrough
 
@@ -47,7 +47,7 @@ npx playwright install ffmpeg
 npm test
 ```
 
-The suite covers Angular states and API calls, Java validation and persistence, and a complete HR workflow in Chrome. To reproduce the [silent walkthrough](demo.webm), set `$env:DEMO = "1"` before `npm test`. This adds pauses and records at 1360 × 900 under `test-results/`.
+The suite covers Angular states and API calls, Java validation and persistence, and a complete HR workflow in Chrome. To reproduce the [silent walkthrough](https://salary-management-production-b31b60a3.up.railway.app/demo), set `$env:DEMO = "1"` before `npm test`. This adds pauses and records at 1360 × 900 under `test-results/`.
 
 ## Spreadsheet migration
 
