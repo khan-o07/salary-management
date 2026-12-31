@@ -1,18 +1,21 @@
 # ACME salary management
 
 ## Goal
-An HR manager can migrate annual base pay from spreadsheets, revise one salary safely and explain pay ranges for 10,000 employees without adding amounts in different currencies.
 
-## Acceptance criteria
-- Sign in as HR. Search by name or ID, filter by country and department, and page through 25 active profiles at a time.
-- Create a profile with an opening salary. Edit name, department and job title. Deactivation removes the employee from active reports and retains salary history.
-- Record positive annual pay with up to two decimal places and a reason. Keep every prior revision. Reject stale salary updates. Retain changes after a service restart.
-- Import new IDs from UTF-8 CSV. Report invalid rows and save nothing until the file passes. Export the full filtered directory.
-- Show headcount, payroll, mean and median by country. Within each country, show min, median, max and band counts by department and job title. Label all amounts in local currency.
+Give ACME’s HR manager one place to maintain annual base pay for 10,000 employees and answer questions about pay across countries, departments and job titles.
 
-## Boundaries
-- One HR login and synthetic data suffice for a demo. Real records require individual identities and an audit policy.
-- Country stays fixed because moving an employee across currencies requires an effective date and conversion policy. Exclude global totals until approved exchange rates exist.
-- Immediate changes only. Future raises need approval and scheduling rules.
-- CSV covers spreadsheet migration. Native Excel workbooks would require sheet selection and formula handling.
-- Exclude taxes, benefits and payments because those require country-specific payroll rules and payment controls.
+## Scope and acceptance criteria
+
+- **Find employees.** Sign in as HR, search by name or ID, filter by country and department, and browse 25 active profiles per page.
+- **Manage profiles.** Add an employee with an opening salary. Edit name, department or title. Deactivate a profile to remove it from payroll while retaining its ID and salary history.
+- **Revise pay.** Require a positive amount with at most two decimal places and a reason. Reject stale revisions, retain previous values and preserve changes across restarts.
+- **Migrate spreadsheets.** Import new IDs from UTF-8 CSV. Report invalid rows before saving anything. Export every matching active employee across all pages.
+- **Explain pay.** Show headcount, annual payroll, mean and median by country. For each department and job title within that country, show minimum, median, maximum and band counts in local currency.
+
+## Exclusions and reasons
+
+- **Country transfers and global pay totals** need an approved exchange rate and effective date. Each country uses one currency.
+- **Scheduled raises** need approval and scheduling rules. Changes take effect immediately.
+- **Native Excel workbooks** require sheet selection and formula handling. CSV covers the initial migration.
+- **Taxes, benefits and payments** require local payroll rules and payment controls.
+- **Real employee records** require individual access and audit controls. This demo uses synthetic data and one HR login.
