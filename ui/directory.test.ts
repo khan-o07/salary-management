@@ -11,16 +11,14 @@ import { Api } from "./api";
 function setup(request: ReturnType<typeof vi.fn>) {
   const injector = Injector.create({
     providers: [
-      { provide: Api, useValue: { request } },
+      { provide: Api, useValue: { search: request } },
       { provide: ChangeDetectorRef, useValue: { markForCheck: vi.fn() } },
     ],
   });
   return runInInjectionContext(injector, () => new Directory());
 }
 test("shows the empty state after a query without matches", async () => {
-  const page = setup(
-    vi.fn().mockResolvedValue(Response.json({ rows: [], groups: [] })),
-  );
+  const page = setup(vi.fn().mockResolvedValue({ rows: [], groups: [] }));
   const pending = page.load();
   expect(page.loading).toBe(true);
   await pending;
@@ -31,7 +29,7 @@ test("stale failures cannot overwrite the newest result", async () => {
   const api = vi
     .fn()
     .mockRejectedValueOnce(new Error("offline"))
-    .mockResolvedValue(Response.json({ rows: [], groups: [{ people: 17 }] }));
+    .mockResolvedValue({ rows: [], groups: [{ people: 17 }] });
   const page = setup(api);
   await Promise.all([page.load(), page.load()]);
   expect(page.error).toBe("");

@@ -1,20 +1,16 @@
-import {
-  Component,
-  inject,
-  ChangeDetectorRef,
-  Input,
-  Output,
-  EventEmitter,
-  ViewChild,
-  ElementRef,
-} from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { Api, Employee, Entry, Summary, codes } from "./api";
+import { Component, Input } from "@angular/core";
+import { DecimalPipe } from "@angular/common";
+import { MatCardModule } from "@angular/material/card";
+import { Band, Summary, codes } from "./api";
 import template from "./dashboard.html?raw";
-@Component({ selector: "pay-dashboard", imports: [CommonModule], template })
+
+@Component({
+  selector: "pay-dashboard",
+  imports: [DecimalPipe, MatCardModule],
+  template,
+})
 export class Dashboard {
   @Input() groups: Summary[] = [];
-  @Input() bands: import("./api").Band[] = [];
+  @Input() bands: Band[] = [];
   codes = codes;
 }

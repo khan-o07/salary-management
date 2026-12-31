@@ -1,0 +1,39 @@
+<main class="login">
+  <article>
+    <small>ACME · PEOPLE OPERATIONS</small>
+    <h1>Sign in</h1>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (token()) {
+      <form method="post" action="/login">
+        <input type="hidden" name="_csrf" [value]="token()" />
+        <label
+          >HR account<input
+            name="username"
+            autocomplete="username"
+            placeholder="Username"
+            required
+        /></label>
+        <label
+          >Password<input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            required
+        /></label>
+        <button mat-flat-button class="primary">Sign in</button>
+      </form>
+    } @else if (loading()) {
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Preparing sign-in"
+      ></mat-progress-bar>
+      <p role="status">Preparing sign-in…</p>
+    }
+    @if (!loading() && !token()) {
+      <button mat-stroked-button (click)="prepare()">Retry</button>
+    }
+  </article>
+</main>

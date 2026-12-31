@@ -1,3 +1,4 @@
+@import "@angular/material/prebuilt-themes/azure-blue.css";
 * {
   box-sizing: border-box;
 }
@@ -52,7 +53,7 @@ small {
   color: #09755f;
 }
 .filters,
-div,
+div:not([class*="mdc-"]),
 aside {
   display: flex;
   align-items: center;
@@ -119,10 +120,11 @@ article strong {
 article p {
   margin: 18px 0 0;
 }
-article div {
+article > div {
   margin: 4px 0;
 }
-span {
+article span,
+h2 span {
   font-size: 12px;
   background: #def5ee;
   color: #086859;
@@ -213,4 +215,17 @@ dialog label {
 }
 dialog select {
   width: 100%;
+}
+
+:root {
+  --mat-sys-primary: #087661;
+  --mat-sys-on-primary: white;
+  --mat-sys-label-large-font: system-ui;
+}
+.login {
+  max-width: 490px;
+  margin: 8vh auto;
+}
+mat-progress-bar {
+  margin: 12px 0;
 }

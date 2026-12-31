@@ -31,6 +31,38 @@ export interface Entry {
 
 @Injectable({ providedIn: "root" })
 export class Api {
+  async token(): Promise<string> {
+    const token = await (await this.request("token")).text();
+    if (!token.trim()) throw new Error("Missing sign-in token.");
+    return token;
+  }
+
+  async search(filters: Filters, page: number): Promise<DirectoryResult> {
+    const params = new URLSearchParams({ ...filters, page: String(page) });
+    return (await this.request("employees?" + params)).json();
+  }
+
+  download(filters: Filters) {
+    return "/api/employees/csv?" + new URLSearchParams(filters);
+  }
+
+  async history(id: number): Promise<Entry[]> {
+    return (await this.request("employees/" + id + "/history")).json();
+  }
+
+  changeSalary(
+    id: number,
+    change: { version: number; amount: string; reason: string },
+  ) {
+    return this.write("employees/" + id + "/history", "POST", change);
+  }
+
+  async upload(file: File): Promise<{ added: number; errors: string[] }> {
+    const body = new FormData();
+    body.append("file", file);
+    return (await this.write("employees/csv", "POST", body)).json();
+  }
+
   async request(path: string, options?: RequestInit) {
     const response = await fetch("/api/" + path, options);
     if (response.redirected || response.status === 401) {
@@ -47,7 +79,7 @@ export class Api {
   }
 
   async write(path: string, method: string, body?: object) {
-    const token = await (await this.request("token")).text();
+    const token = await this.token();
     const headers = new Headers({ "X-CSRF-TOKEN": token });
     if (!(body instanceof FormData))
       headers.set("Content-Type", "application/json");
@@ -70,4 +102,11 @@ export interface Band {
   lowCount: number;
   midCount: number;
   highCount: number;
+}
+
+type Filters = { q: string; country: string; department: string };
+interface DirectoryResult {
+  rows: Employee[];
+  groups: Summary[];
+  bands: Band[];
 }

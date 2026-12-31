@@ -10,14 +10,21 @@
     <h1>Compensation</h1>
     <aside>
       <a class="export" [href]="download">Export filtered CSV</a>
-      <button (click)="issues=[];message='';csv.showModal()">Import CSV</button>
-      <button class="primary" (click)="show(profile)">+ Add employee</button>
+      <button
+        mat-stroked-button
+        (click)="issues = []; message = ''; csv.showModal()"
+      >
+        Import CSV
+      </button>
+      <button mat-flat-button class="primary" (click)="show(profile)">
+        + Add employee
+      </button>
     </aside>
   </div>
   <dialog #csv aria-label="Import CSV">
     <div>
       <h2>Import CSV</h2>
-      <button (click)="csv.close()">Close</button>
+      <button mat-stroked-button (click)="csv.close()">Close</button>
     </div>
     <p>
       Use new IDs only. All rows must pass before any are saved. UTF-8, up to 5
@@ -37,19 +44,23 @@
       />
     </p>
     @if (busy) {
-      <p>Processing…</p>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Importing employees"
+      ></mat-progress-bar>
+      <p role="status">Processing…</p>
     }
     @for (issue of issues; track $index) {
       <p role="alert">{{ issue }}</p>
     }
-    @if (!issues.length && message.includes('imported')) {
+    @if (!issues.length && message.includes("imported")) {
       <p>{{ message }}</p>
     }
   </dialog>
   <dialog #profile aria-label="Employee profile">
     <div>
       <h2>{{ editing ? "Edit profile" : "Add employee" }}</h2>
-      <button (click)="profile.close()">Close</button>
+      <button mat-stroked-button (click)="profile.close()">Close</button>
     </div>
     <form (ngSubmit)="submit(profile)" ngNativeValidate>
       <label
@@ -105,9 +116,12 @@
         <p role="alert">{{ profileError }}</p>
       }
       <div>
-        <button class="primary" [disabled]="busy">Save employee</button>
+        <button mat-flat-button class="primary" [disabled]="busy">
+          Save employee
+        </button>
         @if (editing) {
           <button
+            mat-stroked-button
             type="button"
             [disabled]="busy"
             (click)="submit(profile, true)"
@@ -139,18 +153,27 @@
         <option>{{ d }}</option>
       }
     </select>
-    <button class="primary">Apply filters</button>
-    <button type="button" (click)="country = department = q = ''; load()">
+    <button mat-flat-button class="primary">Apply filters</button>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="country = department = q = ''; load()"
+    >
       Reset
     </button>
   </form>
   <p role="status">{{ message }}</p>
   @if (error) {
     <p role="alert">{{ error }}</p>
+    <button mat-stroked-button (click)="load(page)">Retry</button>
   } @else if (loading) {
-    <p>Loading compensation…</p>
+    <mat-progress-bar
+      mode="indeterminate"
+      aria-label="Loading compensation"
+    ></mat-progress-bar>
+    <p role="status">Loading compensation…</p>
   } @else if (!total) {
-    <p>No matches. Try a different name or clear filters.</p>
+    <p role="status">No matches. Try a different name or clear filters.</p>
   } @else {
     <pay-dashboard [groups]="groups" [bands]="bands" />
     <div>
@@ -158,11 +181,19 @@
         Employees <span>{{ total | number }}</span>
       </h2>
       <aside>
-        <button [disabled]="page === 0" (click)="load(page - 1)">
+        <button
+          mat-stroked-button
+          [disabled]="page === 0"
+          (click)="load(page - 1)"
+        >
           Previous
         </button>
         Page {{ page + 1 }}
-        <button [disabled]="(page + 1) * 25 >= total" (click)="load(page + 1)">
+        <button
+          mat-stroked-button
+          [disabled]="(page + 1) * 25 >= total"
+          (click)="load(page + 1)"
+        >
           Next
         </button>
       </aside>
@@ -190,8 +221,12 @@
                 <b>{{ codes[r.country] }} {{ r.amount | number: "1.2-2" }}</b>
               </td>
               <td>
-                <button (click)="history.open(r)">Review →</button>
-                <button (click)="show(profile, r)">Edit</button>
+                <button mat-stroked-button (click)="history.open(r)">
+                  Review →
+                </button>
+                <button mat-stroked-button (click)="show(profile, r)">
+                  Edit
+                </button>
               </td>
             </tr>
           }
@@ -201,4 +236,3 @@
   }
 </main>
 <salary-history #history (saved)="refresh($event)" />
-

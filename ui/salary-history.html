@@ -6,15 +6,23 @@
   @if (selected; as person) {
     <div>
       <small>EMPLOYEE #{{ person.id }}</small
-      ><button [disabled]="saving" (click)="editor.close()">Close</button>
+      ><button mat-stroked-button [disabled]="saving" (click)="editor.close()">
+        Close
+      </button>
     </div>
     <h2>{{ person.name }}</h2>
     {{ person.title }} · {{ person.country }}
     @if (dialogError) {
       <p role="alert">{{ dialogError }}</p>
     }
-    @if (!entries.length && !dialogError) {
-      <p>Loading history…</p>
+    @if (loading) {
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="Loading salary history"
+      ></mat-progress-bar>
+      <p role="status">Loading history…</p>
+    } @else if (!entries.length && !dialogError) {
+      <p role="status">No salary changes recorded.</p>
     }
     @if (entries.length) {
       <form (ngSubmit)="save(editor)" ngNativeValidate>
@@ -35,6 +43,7 @@
             [(ngModel)]="reason"
         /></label>
         <button
+          mat-flat-button
           class="primary"
           [disabled]="
             saving ||
@@ -46,6 +55,12 @@
           Save salary
         </button>
       </form>
+      @if (saving) {
+        <mat-progress-bar
+          mode="indeterminate"
+          aria-label="Saving salary"
+        ></mat-progress-bar>
+      }
       <h3>Salary history</h3>
       @for (e of entries; track e.version) {
         <hr />

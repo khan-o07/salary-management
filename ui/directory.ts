@@ -1,22 +1,22 @@
-import {
-  Component,
-  inject,
-  ChangeDetectorRef,
-  Input,
-  Output,
-  EventEmitter,
-  ViewChild,
-  ElementRef,
-} from "@angular/core";
+import { MatButtonModule } from "@angular/material/button";
+import { MatProgressBarModule } from "@angular/material/progress-bar";
+import { Component, inject, ChangeDetectorRef } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { Api, Employee, Entry, Summary, codes } from "./api";
+import { Api, Employee, Band, Summary, codes } from "./api";
 import { Dashboard } from "./dashboard";
-import { SalaryHistory } from "./history";
-import template from "./workspace.html?raw";
+import { SalaryHistory } from "./salary-history";
+import template from "./directory.html?raw";
 @Component({
   selector: "acme-root",
-  imports: [CommonModule, FormsModule, Dashboard, SalaryHistory],
+  imports: [
+    MatButtonModule,
+    MatProgressBarModule,
+    CommonModule,
+    FormsModule,
+    Dashboard,
+    SalaryHistory,
+  ],
   template,
 })
 export class Directory {
@@ -56,9 +56,8 @@ export class Directory {
     this.page = page;
     this.loading = true;
     this.error = this.message = "";
-    const params = new URLSearchParams({ ...this.applied, page: String(page) });
     try {
-      const data = await (await this.api.request("employees?" + params)).json();
+      const data = await this.api.search(this.applied, page);
       if (id !== this.sequence) return;
       this.rows = data.rows;
       this.bands = data.bands;
@@ -78,9 +77,9 @@ export class Directory {
     this.view.markForCheck();
   }
 
-  bands: import("./api").Band[] = [];
+  bands: Band[] = [];
   get download() {
-    return "/api/employees/csv?" + new URLSearchParams(this.applied);
+    return this.api.download(this.applied);
   }
   issues: string[] = [];
   busy = false;
@@ -147,12 +146,8 @@ export class Directory {
     this.busy = true;
     this.issues = [];
     this.message = "";
-    const body = new FormData();
-    body.append("file", file);
     try {
-      const report = await (
-        await this.api.write("employees/csv", "POST", body)
-      ).json();
+      const report = await this.api.upload(file);
       this.issues = report.errors;
       if (!this.issues.length) {
         await this.load();

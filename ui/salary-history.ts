@@ -1,8 +1,9 @@
+import { MatButtonModule } from "@angular/material/button";
+import { MatProgressBarModule } from "@angular/material/progress-bar";
 import {
   Component,
   inject,
   ChangeDetectorRef,
-  Input,
   Output,
   EventEmitter,
   ViewChild,
@@ -10,11 +11,11 @@ import {
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { Api, Employee, Entry, Summary, codes } from "./api";
-import template from "./history.html?raw";
+import { Api, Employee, Entry, codes } from "./api";
+import template from "./salary-history.html?raw";
 @Component({
   selector: "salary-history",
-  imports: [FormsModule, CommonModule],
+  imports: [MatButtonModule, MatProgressBarModule, FormsModule, CommonModule],
   template,
 })
 export class SalaryHistory {
@@ -30,19 +31,24 @@ export class SalaryHistory {
   saving = false;
   dialogError = "";
 
+  loading = false;
+  private sequence = 0;
+
   async open(person: Employee) {
+    const id = ++this.sequence;
+    this.loading = true;
     this.selected = person;
     this.entries = [];
     this.reason = this.amount = this.dialogError = "";
+    this.view.markForCheck();
     this.editor.nativeElement.showModal();
     try {
-      const entries = await (
-        await this.api.request("employees/" + person.id + "/history")
-      ).json();
-      if (this.selected === person) this.entries = entries;
+      const entries = await this.api.history(person.id);
+      if (id === this.sequence) this.entries = entries;
     } catch (e) {
-      this.dialogError = (e as Error).message;
+      if (id === this.sequence) this.dialogError = (e as Error).message;
     } finally {
+      if (id === this.sequence) this.loading = false;
       this.view.markForCheck();
     }
   }
@@ -52,15 +58,10 @@ export class SalaryHistory {
     this.saving = true;
     const person = this.selected;
     try {
-      const token = await (await this.api.request("token")).text();
-      await this.api.request("employees/" + person.id + "/history", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
-        body: JSON.stringify({
-          version: this.entries[0].version,
-          amount: this.amount,
-          reason: this.reason,
-        }),
+      await this.api.changeSalary(person.id, {
+        version: this.entries[0].version,
+        amount: this.amount,
+        reason: this.reason,
       });
       dialog.close();
       this.saved.emit(person.name);
